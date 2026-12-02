@@ -139,18 +139,23 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 
 void Board::mouseMoved(const sf::Event::MouseMoved* event)
 {
+    sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
+
+    const sf::Vector2f mousePos =
+        window.mapPixelToCoords(mouse_pos);
     //Function for dragging around a held piece
     if (held_piece != nullptr)
     {
-        held_piece->getSprite().setPosition(sf::Vector2f(event->position));
+        held_piece->getSprite().setPosition(mousePos);
     }
 
     // Function for monitoring which board tile the mouse is hovering over
-    if (board_sprite->getGlobalBounds().contains(sf::Vector2f(event->position)))
+   
+    if (board_sprite->getGlobalBounds().contains(mousePos))
     {
         sf::Vector2i position; // Relative position of the mouse compared to the top left corner of the grid - acts as x & y index for which tile is being hovered over
-        position.x = floor((event->position.x - grid_origin.x) / grid[0]->getSize());
-        position.y = floor((event->position.y - grid_origin.y) / grid[0]->getSize());
+        position.x = floor((mousePos.x - grid_origin.x) / grid[0]->getSize());
+        position.y = floor((mousePos.y - grid_origin.y) / grid[0]->getSize());
 
         if (hover_tile != grid[position.y * grid_size.x + position.x]) // If we're hovering over a new tile
         {
@@ -172,6 +177,12 @@ void Board::mouseMoved(const sf::Event::MouseMoved* event)
 
         hover_tile = nullptr;
     }
+}
+
+void Board::moveByCoords(sf::Vector2f og, sf::Vector2f destination)
+{
+
+
 }
 
 void Board::render()

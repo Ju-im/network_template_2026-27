@@ -23,10 +23,11 @@ void Client::input() {
 		std::string str;
 		std::getline(std::cin, str);
 		std::cin.clear();
+		sf::Packet packet = PacketUtil::packData(str);
 
 		if (connected) {
 			
-			socket->send(reinterpret_cast<char*>(str.data()), str.length());
+			socket->send(packet);
 		}
 	}
 	
@@ -41,9 +42,10 @@ void Client::run() {
 	while (running) {
 
 		char static_buffer[1028];
+		sf::Packet packet;
 		while (connected) {
 			std::size_t received;
-			sf::Socket::Status status = socket->receive(static_buffer, 1028, received);
+			sf::Socket::Status status = socket->receive(packet);
 			if (status == sf::Socket::Status::Disconnected) {
 				connected = false;
 				std::cout << "Clean Disconnection" << std::endl;
@@ -51,8 +53,13 @@ void Client::run() {
 				break;
 			}
 			else {
-				if (received < 1028) static_buffer[received] = '\0';
-				std::cout << static_buffer << std::endl;
+				
+				std::string str;
+				PacketUtil::unpackData(packet, str);
+				if (str.length() > 0) {
+					std::cout << str << std::endl;
+				}
+				
 			}
 		}
 	}

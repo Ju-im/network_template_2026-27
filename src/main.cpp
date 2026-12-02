@@ -39,6 +39,7 @@ int main()
         //Close was requested, close the window
         if (event->is<sf::Event::Closed>())
         {
+            game.recorder.stop();
             window.close();
         }
         //A Key was pressed, handle it

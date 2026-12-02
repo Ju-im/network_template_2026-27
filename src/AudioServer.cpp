@@ -6,7 +6,7 @@ AudioServer::AudioServer(AudioStreamRecorder& m_recorder):recorder(m_recorder)
 
 }
 
-void AudioServer::init(std::vector<std::int16_t>& m_data) {
+void AudioServer::init() {
 
 	if (u_socket.bind(53000) != sf::Socket::Status::Done) {
 		std::cout << "Error";
@@ -23,10 +23,7 @@ void AudioServer::init(std::vector<std::int16_t>& m_data) {
 	}
 	
 	
-	for (std::int16_t samp : m_data) {
-		samples.push_back(samp);
-	}
-	
+
 
 
 	m_current_sample = 0;
@@ -90,7 +87,7 @@ void AudioServer::input()
                 break;
             }
 
-            // Avoid busy-waiting while waiting for another chunk
+       
             sf::sleep(sf::milliseconds(1));
         }
     }
@@ -103,10 +100,10 @@ void AudioServer::input()
 
 bool AudioServer::onGetData(int samplesToStream)
 {
-	// Clear the previous chunk
+	
 	data.chunk_frame.clear();
 
-	// Check whether we have reached the end
+	
 	if (m_current_sample >= samples.size())
 	{
 		return false;

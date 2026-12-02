@@ -59,7 +59,7 @@ void AudioClient::run() {
 				{
 					samples.push_back(sample);
 				}
-				std::cout << "Sample size: " << samples.size() <<std::endl;
+				//std::cout << "Sample size: " << samples.size() <<std::endl;
 				play(samples);
 			}
 			else if (type == PacketType::END) {

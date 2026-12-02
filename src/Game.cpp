@@ -59,7 +59,7 @@ void Game::update(float dt)
 {
     if (connected && !as_started) {
         as = std::make_unique<AudioServer>(recorder);
-        as->init(recorder.flat_samples);
+        as->init();
 
         server_thread = std::thread([&] {   as->input(); });
         server_thread.detach();
@@ -86,7 +86,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         {
             gs = PLAY;
             std::cout << "Creating server" << std::endl;
-            server = std::make_unique<Server>();
+            server = std::make_unique<Server>(board);
             
             //
             //std::thread input_thread([&] {server; });
@@ -113,7 +113,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 
             ac = std::make_unique<AudioClient>();
             ac->connect();
-            ac->size = recorder.flat_samples.size();
+          
            
         
             client_thread = std::thread([&] { ac->run(); });

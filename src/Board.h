@@ -20,6 +20,7 @@ public:
 	void mouseButtonPressed(const sf::Event::MouseButtonPressed* event);
 	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
+	void moveByCoords(sf::Vector2f og, sf::Vector2f destination);
 	void endTurn();
 
 private:

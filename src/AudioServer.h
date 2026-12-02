@@ -11,7 +11,7 @@ class AudioServer
 {
 public:
 	AudioServer(AudioStreamRecorder& m_recorder);
-	void init(std::vector<std::int16_t>& data);
+	void init();
 
 
 	void listen(sf::TcpSocket& u_socket);

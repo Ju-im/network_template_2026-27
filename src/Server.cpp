@@ -1,6 +1,9 @@
 #include "Server.h"
 
+Server::Server(std::shared_ptr<Board> _board) :board(_board) {
 
+
+}
 
 
 
@@ -56,9 +59,10 @@ void Server::input() {
 		std::string str;
 		std::getline(std::cin, str);
 		std::cin.clear();
+		sf::Packet packet = PacketUtil::packData(str);
 		std::lock_guard<std::mutex>lck(mutex);
 		for (std::unique_ptr<sf::TcpSocket>& connection : connecetions) {
-			connection->send(reinterpret_cast<char*>(str.data()), str.length());
+			connection->send(packet);
 		}
 	}
 	
@@ -68,22 +72,36 @@ void Server::listen(sf::TcpSocket& c_socket) {
 
 	bool continue_recieveing = true;
 
-	char data[1028];
-	std::size_t recieved;
-	std::cout << "Server something" << std::endl;
+	sf::Packet packet;
+	std::string str;
+	sf::Vector2f og;
+	sf::Vector2f destination;
+
 	while (continue_recieveing) {
 
-		sf::Socket::Status status = c_socket.receive(data, 1028, recieved);
+		sf::Socket::Status status = c_socket.receive(packet);
 
 		if (status == sf::Socket::Status::Disconnected) {
 
 			continue_recieveing = false;
 			std::cout << "Disconnected" << std::endl;
+
+			PacketUtil::unpackData(packet, str, og, destination);
+			if (str.length() > 0)
+			{
+				relay(str, c_socket);
+				std::cout << str << std::endl;
+
+			}
+			if (og.x >= 0 && destination.x >= 0) {
+
+				std::lock_guard<std::mutex> lck(board_mutex);
+				board->moveByCoords(og, destination);
+			}
+
+
 		}
-		if (recieved < 1028) { data[recieved] = '\0'; }
-		relay(data, c_socket);
 		
-		std::cout << reinterpret_cast<char*>(data) << std::endl;
 	}
 	c_socket.disconnect();
 }
@@ -99,3 +117,5 @@ void Server::relay(std::string buffer, sf::TcpSocket& c_socket) {
 		}
 	}
 }
+
+
