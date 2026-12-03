@@ -8,12 +8,12 @@ void Client::connect() {
 		socket = std::make_unique<sf::TcpSocket>();
 	}
 
-	if (socket->connect(*sf::IpAddress::fromString("127.0.0.1"), 53000) == sf::Socket::Status::Done) {
+	if (socket->connect(*sf::IpAddress::fromString("164.11.77.4"), 53000) == sf::Socket::Status::Done) {
 		std::cout << "You're connected!" << std::endl;
 		connected = true;
 	}
 	else {
-		std::cout << "failed to connect to 127.0.0.1::53000" << std::endl;
+		std::cout << "failed to connect to 164.11.77.4::53000" << std::endl;
 	}
 }
 
