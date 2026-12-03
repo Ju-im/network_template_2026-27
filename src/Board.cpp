@@ -7,10 +7,7 @@ Board::Board(sf::RenderWindow& _window) : window(_window)
     current_turn = 0;
 }
 
-void Board::update()
-{
 
-}
 
 void Board::init()
 {
@@ -89,6 +86,16 @@ void Board::init()
     current_turn = 0;
 }
 
+std::vector<Move> Board::update()
+{
+    std::vector<Move> to_send;
+    if (!moves.empty()) {
+        to_send.emplace_back(moves.back());
+        moves.clear();
+    }
+    return to_send;
+}
+
 void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
     sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
@@ -128,9 +135,16 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
             }
             else if (piece->getOrigin() != piece->getDestination())
             {
+                Move _move;
+                _move.dest.x = piece->getDestination().x;
+                _move.dest.y = piece->getDestination().y;
+
+                _move.og.y = piece->getOrigin().y;
+                _move.og.x = piece->getOrigin().x;
                 std::cout << "Piece moved from (" << piece->getOrigin().x << "," << piece->getOrigin().y
                     << ") to (" << piece->getDestination().x << "," << piece->getDestination().y << ")." << std::endl;
                 //If the piece has been placed, and it's not where it came from, end the turn
+                moves.push_back(_move);
                 endTurn();
             }
         }
@@ -183,7 +197,9 @@ void Board::mouseMoved(const sf::Event::MouseMoved* event)
 void Board::moveByCoords(sf::Vector2f og, sf::Vector2f destination)
 {
 
-
+    std::shared_ptr<Piece> p = grid[og.x + grid_size.x * og.y]->getPiece();
+    grid[destination.x + grid_size.x * destination.y]->dropPiece(p);
+    
 }
 
 void Board::render()

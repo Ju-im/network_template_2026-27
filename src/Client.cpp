@@ -1,5 +1,9 @@
 #include "Client.h"
 
+Client::Client(std::shared_ptr<Board> _board) :board(_board)
+{
+}
+
 void Client::connect() {
 
 	
@@ -7,13 +11,13 @@ void Client::connect() {
 
 		socket = std::make_unique<sf::TcpSocket>();
 	}
-
-	if (socket->connect(*sf::IpAddress::fromString("164.11.77.4"), 53000) == sf::Socket::Status::Done) {
+	//127.0.0.1
+	if (socket->connect(*sf::IpAddress::fromString("127.0.0.1"), 53000) == sf::Socket::Status::Done) {
 		std::cout << "You're connected!" << std::endl;
 		connected = true;
 	}
 	else {
-		std::cout << "failed to connect to 164.11.77.4::53000" << std::endl;
+		std::cout << "failed to connect to  127.0.0.1::53000" << std::endl;
 	}
 }
 
@@ -23,7 +27,7 @@ void Client::input() {
 		std::string str;
 		std::getline(std::cin, str);
 		std::cin.clear();
-		sf::Packet packet = PacketUtil::packData(str);
+		sf::Packet packet = PacketUtil::packData(str,sf::Vector2f(0,0),sf::Vector2f(0,0));
 
 		if (connected) {
 			
@@ -55,12 +59,32 @@ void Client::run() {
 			else {
 				
 				std::string str;
-				PacketUtil::unpackData(packet, str);
+				sf::Vector2f og;
+				sf::Vector2f destination;
+
+				PacketUtil::unpackData(packet, str,og, destination);
 				if (str.length() > 0) {
 					std::cout << str << std::endl;
+				}
+				
+				if (og.x >= 0 && destination.x >= 0) {
+
+					std::lock_guard<std::mutex> lck(board_mutex);
+					board->moveByCoords(og, destination);
+
 				}
 				
 			}
 		}
 	}
+}
+
+void Client::send_move(sf::Packet& packet) {
+	
+
+	if (connected) {
+
+		socket->send(packet);
+	}
+
 }

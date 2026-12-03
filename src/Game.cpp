@@ -1,6 +1,5 @@
 #include "Game.h"
 #include "Tile.h"
-#include <windef.h>
 #include <iostream>
 
 Game::Game(sf::RenderWindow& game_window)
@@ -20,15 +19,13 @@ bool Game::init()
     board = std::make_shared<Board>(window);
     board->init();   
    
-   // audio_stream.init();
-    recorder.start(44100);
-
-    //sf::sleep(sf::seconds(2));
+  
    
-    //recorder.stop();
+
 
 
    
+    recorder.start();
        
        
     
@@ -68,6 +65,18 @@ void Game::update(float dt)
         as_started = true;
 
     }
+    std::vector<Move> moves = board->update();
+    if (!moves.empty()) {
+
+        if (server != nullptr) {
+            sf::Packet packet = PacketUtil::packData("", moves.back().og, moves.back().dest);
+            server->send_move(packet);
+        }
+        else if (client != nullptr) {
+            sf::Packet packet = PacketUtil::packData("", moves.back().og, moves.back().dest);
+            client->send_move(packet);
+        }
+    }
 }
 
 void Game::render()
@@ -90,8 +99,6 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             std::cout << "Creating server" << std::endl;
             server = std::make_unique<Server>(board);
             
-            //
-            //std::thread input_thread([&] {server; });
             server->init();
            
             tcp_server_thread = std::thread([&] { server->run(connected); });
@@ -105,7 +112,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
            
      
             std::cout << "Attempting to connect to Server" << std::endl;
-            client = std::make_unique<Client>();
+            client = std::make_unique<Client>(board);
             client->connect();
            
             tcp_client_thread = std::thread([&] { client->run(); });
@@ -120,12 +127,8 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         
             client_thread = std::thread([&] { ac->run(); });
             client_thread.detach();
-            std::vector<std::int16_t> chunk;
-
-            if (recorder.getNextChunk(chunk))
-            {
-                std::cout << "Retrieved: " << chunk.size() << " samples\n";
-            }
+   
+         
       
 
 
@@ -148,6 +151,10 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 
 void Game::keyPressed(const sf::Event::KeyPressed* event)
 {
+    if (event->scancode == sf::Keyboard::Scancode::W) {
+        
+        as->recordingFinished = false;
+    }
 
 }
 
@@ -155,6 +162,7 @@ void Game::keyReleased(const sf::Event::KeyReleased* event)
 {
     if (event->scancode == sf::Keyboard::Scancode::W)
     {
+        recorder.stop();
         as->recordingFinished = true;
     }
 

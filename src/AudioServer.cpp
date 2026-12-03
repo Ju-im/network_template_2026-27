@@ -42,7 +42,7 @@ void AudioServer::input()
     {
         std::vector<std::int16_t> chunk;
 
-        // Check whether the recorder has another chunk ready
+     
         if (recorder.getNextChunk(chunk))
         {
             sf::Packet packet;
@@ -66,8 +66,7 @@ void AudioServer::input()
         }
         else
         {
-            // No chunk available yet.
-            // Only send END when recording has actually stopped.
+            
             if (recordingFinished)
             {
                 sf::Packet packet;

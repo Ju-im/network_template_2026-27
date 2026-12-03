@@ -86,20 +86,18 @@ void Server::listen(sf::TcpSocket& c_socket) {
 			continue_recieveing = false;
 			std::cout << "Disconnected" << std::endl;
 
-			PacketUtil::unpackData(packet, str, og, destination);
-			if (str.length() > 0)
-			{
-				relay(str, c_socket);
-				std::cout << str << std::endl;
+		}
+		PacketUtil::unpackData(packet, str, og, destination);
+		if (str.length() > 0)
+		{
+			relay(str, c_socket);
+			std::cout << str << std::endl;
 
-			}
-			if (og.x >= 0 && destination.x >= 0) {
+		}
+		if (og.x >= 0 && destination.x >= 0) {
 
-				std::lock_guard<std::mutex> lck(board_mutex);
-				board->moveByCoords(og, destination);
-
-			}
-
+			std::lock_guard<std::mutex> lck(board_mutex);
+			board->moveByCoords(og, destination);
 
 		}
 		
@@ -117,6 +115,13 @@ void Server::relay(std::string buffer, sf::TcpSocket& c_socket) {
 			connection->send(message, buffer.size());
 		}
 	}
+}
+
+void Server::send_move(sf::Packet& packet) {
+	for (std::unique_ptr<sf::TcpSocket>& connection : connecetions) {
+		connection->send(packet);
+	}
+	
 }
 
 

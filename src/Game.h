@@ -10,6 +10,7 @@
 #include "AudioServer.h"
 #include "AudioClient.h"
 #include <future>
+#include "Move.h"
 
 class Game
 {
@@ -55,6 +56,6 @@ class Game
 	
 	std::unique_ptr<AudioClient> ac;
 	std::unique_ptr<AudioServer> as;
-	std::vector<std::int16_t> samples_to_play;
+
 };
 
