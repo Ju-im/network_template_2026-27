@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "Tile.h"
+#include <windef.h>
 #include <iostream>
 
 Game::Game(sf::RenderWindow& game_window)
@@ -15,6 +16,7 @@ Game::~Game()
 
 bool Game::init()
 {
+    
     board = std::make_shared<Board>(window);
     board->init();   
    

@@ -22,7 +22,7 @@ public:
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void moveByCoords(sf::Vector2f og, sf::Vector2f destination);
 	void endTurn();
-
+	sf::Vector2f convertMousePos();
 private:
 	sf::RenderWindow& window;
 

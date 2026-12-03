@@ -97,6 +97,7 @@ void Server::listen(sf::TcpSocket& c_socket) {
 
 				std::lock_guard<std::mutex> lck(board_mutex);
 				board->moveByCoords(og, destination);
+
 			}
 
 

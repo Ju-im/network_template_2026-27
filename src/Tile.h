@@ -11,6 +11,7 @@ public:
 	Tile(int size, sf::Vector2f position, sf::Vector2i _coordinates);
 	void render(sf::RenderWindow& window);
 	void setHover(bool hover);
+	void clicked(const sf::Event::MouseButtonPressed* event, std::shared_ptr<Piece>& held_piece, sf::Vector2f mousePos);
 	void setPosition(sf::Vector2i position);
 	void clicked(const sf::Event::MouseButtonPressed* event, std::shared_ptr<Piece>& held_piece);
 	bool dropPiece(std::shared_ptr<Piece> _piece);

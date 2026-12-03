@@ -13,7 +13,7 @@ class Piece
 		sf::Vector2i getDestination() { return destination; }
 		void setOrigin(sf::Vector2i _origin) { origin = _origin; }
 		void setDestination(sf::Vector2i _destination) { destination = _destination; }
-
+		
 	private:
 		int player;
 		sf::Sprite sprite;

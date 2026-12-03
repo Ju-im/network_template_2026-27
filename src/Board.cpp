@@ -91,11 +91,15 @@ void Board::init()
 
 void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
+    sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
+
+    const sf::Vector2f mousePos =
+        window.mapPixelToCoords(mouse_pos);
     if (hover_tile != nullptr && hover_tile->getPiece() != nullptr)
     {
         if (hover_tile->getPiece()->getPlayerID() == current_turn)
         {
-            hover_tile->clicked(event, held_piece);
+            hover_tile->clicked(event, held_piece,mousePos);
         }
     }
 }
@@ -139,10 +143,7 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 
 void Board::mouseMoved(const sf::Event::MouseMoved* event)
 {
-    sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
-
-    const sf::Vector2f mousePos =
-        window.mapPixelToCoords(mouse_pos);
+    sf::Vector2f mousePos = convertMousePos();
     //Function for dragging around a held piece
     if (held_piece != nullptr)
     {
@@ -227,4 +228,13 @@ void Board::endTurn()
     {
         current_turn = 0;
     }
+}
+
+sf::Vector2f Board::convertMousePos()
+{
+    sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
+
+    const sf::Vector2f mousePos =
+        window.mapPixelToCoords(mouse_pos);
+    return mousePos;
 }

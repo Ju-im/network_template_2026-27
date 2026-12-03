@@ -38,8 +38,24 @@ void Tile::setHover(bool hover) //Changes outline colour to blue if parameter is
 	}
 }
 
+void Tile::clicked(const sf::Event::MouseButtonPressed* event, std::shared_ptr<Piece>& held_piece,sf::Vector2f mousePos)
+{
+	
+	if (event->button == sf::Mouse::Button::Left)
+	{
+		if (piece != nullptr && held_piece == nullptr)
+		{
+			held_piece = piece;
+			piece = nullptr;
+			held_piece->getSprite().setPosition(mousePos);
+			held_piece->setOrigin(coordinates);
+		}
+	}
+}
+
 void Tile::clicked(const sf::Event::MouseButtonPressed* event, std::shared_ptr<Piece>& held_piece)
 {
+
 	if (event->button == sf::Mouse::Button::Left)
 	{
 		if (piece != nullptr && held_piece == nullptr)
@@ -51,6 +67,7 @@ void Tile::clicked(const sf::Event::MouseButtonPressed* event, std::shared_ptr<P
 		}
 	}
 }
+
 
 bool Tile::dropPiece(std::shared_ptr<Piece> _piece)
 {
