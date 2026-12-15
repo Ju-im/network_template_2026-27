@@ -71,8 +71,14 @@ void Board::init()
     players.emplace_back(std::make_unique<Player>(BLACK));
 
     // Add the fox (red) piece and place it in position 3,7 on the board
-    players[RED]->addPiece(std::make_shared<Piece>(*piece_textures[RED], RED, piece_size_target, piece_origin));
-    grid[3 + 7 * grid_size.x]->dropPiece(players[RED]->getPieces().back());
+    //players[RED]->addPiece(std::make_shared<Piece>(*piece_textures[RED], RED, piece_size_target, piece_origin));
+    players[RED]->getPieces().reserve(4);
+    for (int i = 0; i < 7; i += 2)
+    {
+        players[RED]->addPiece(std::make_shared<Piece>(*piece_textures[RED], RED, piece_size_target, piece_origin));
+        grid[i + 7 * grid_size.x]->dropPiece(players[RED]->getPieces().back());
+    }
+    
 
     // Add the hound (black) pieces and place them on the light squares along the top row
     players[BLACK]->getPieces().reserve(4);

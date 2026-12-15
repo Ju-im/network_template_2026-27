@@ -11,6 +11,7 @@ int main()
   // create window and set up
   sf::RenderWindow window(sf::VideoMode({ 1350, 900 }), "NETWORK_fox_n_hounds");
   window.setFramerateLimit(60);
+  sf::RenderWindow screenShareWindow(sf::VideoMode({ 800,600 }), "Screen-Share");
 
   //initialise an instance of the game class
   Game game(window);

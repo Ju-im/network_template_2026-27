@@ -25,7 +25,7 @@ bool Game::init()
 
 
    
-    recorder.start();
+   
        
        
     
@@ -41,7 +41,7 @@ bool Game::init()
     host_text.setString("Host Game");
     host_text.setCharacterSize(50);
     host_text.setPosition({ 900.f,300.f });
-
+    recorder.start();
     
 
     join_text.setString("Join Game");
@@ -84,7 +84,7 @@ void Game::render()
     window.draw(host_text);
     window.draw(join_text);
     board->render();    
-    window.draw(send_text);
+
 }
 
 void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
@@ -151,11 +151,12 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 
 void Game::keyPressed(const sf::Event::KeyPressed* event)
 {
-    if (event->scancode == sf::Keyboard::Scancode::W) {
-        
-        as->recordingFinished = false;
+   
+    if (event->scancode == sf::Keyboard::Scancode::W)
+    {
+       
+        as->recordingFinished =false;
     }
-
 }
 
 void Game::keyReleased(const sf::Event::KeyReleased* event)

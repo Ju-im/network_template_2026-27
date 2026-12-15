@@ -20,7 +20,7 @@ public:
 
 	void input();
 	bool onGetData(int samplesToStream);
-	std::atomic<bool> recordingFinished = false;
+	bool recordingFinished = false;
 	std::size_t m_current_sample{};
 	std::vector<std::int16_t> samples;
 	private:
