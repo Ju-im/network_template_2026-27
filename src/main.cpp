@@ -2,7 +2,33 @@
 #include <SFML/Graphics.hpp>
 #include "Game.h"
 
+void screenShare(Game& game) {
+    sf::RenderWindow screenShareWindow(sf::VideoMode({ 800,600 }), "Screen-Share");
+    if (!game.screen_share) {
+        screenShareWindow.close();
+    }
+   
+    while (screenShareWindow.isOpen())
+    {
+        
+        if (!game.screen_share) {
+            screenShareWindow.close();
+        }
+        while (const std::optional event = screenShareWindow.pollEvent())
+        {
+            //Close was requested, close the window
+            if (event->is<sf::Event::Closed>())
+            {
+              
+                screenShareWindow.close();
 
+            }
+        } 
+        screenShareWindow.clear(sf::Color::Black);
+        game.renderScrennShare(screenShareWindow);
+        screenShareWindow.display();
+    }
+}
 int main()
 {
   std::cout << "You should see a window that opens as well as this writing to console..."
@@ -11,11 +37,12 @@ int main()
   // create window and set up
   sf::RenderWindow window(sf::VideoMode({ 1350, 900 }), "NETWORK_fox_n_hounds");
   window.setFramerateLimit(60);
-  sf::RenderWindow screenShareWindow(sf::VideoMode({ 800,600 }), "Screen-Share");
-
+  
   //initialise an instance of the game class
   Game game(window);
-
+  std::thread shareWindowThread;
+  shareWindowThread = std::thread([&] { screenShare(game); });
+  shareWindowThread.detach();
   //run the init function of the game class and check it all initialises ok
   if (!game.init())
   {
@@ -42,6 +69,7 @@ int main()
         {
             game.recorder.stop();
             window.close();
+           
         }
         //A Key was pressed, handle it
         else if (const sf::Event::KeyPressed* keyPressed = event->getIf<sf::Event::KeyPressed>())
@@ -69,13 +97,13 @@ int main()
             game.mouseButtonReleased(mouseButtonReleased);
         }
     }
-
-
+   
+    
     //'update' element of the game loop
     game.update(dt);
 
     window.clear(sf::Color::Black);
-
+ 
     //'render' element of the game loop
     game.render();
     window.display();

@@ -9,7 +9,6 @@
 #include "AudioStreamRecorder.h"
 #include "AudioServer.h"
 #include "AudioClient.h"
-#include <future>
 #include "Move.h"
 
 class Game
@@ -25,6 +24,8 @@ class Game
 	void keyPressed(const sf::Event::KeyPressed* event);
 	void keyReleased(const sf::Event::KeyReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
+	void renderScrennShare(sf::RenderWindow& w);
+	
 	enum GameState 
 	{
 		MENU,
@@ -34,7 +35,7 @@ class Game
 
 	};
 	GameState gs = MENU;
-	
+	bool screen_share = true;
 	AudioStreamRecorder recorder;
  private:
 	sf::RenderWindow& window;
@@ -42,7 +43,7 @@ class Game
 	sf::Text host_text{ font };
 	sf::Text join_text{ font };
 	sf::Text send_text{ font };
-	
+	sf::RenderWindow screenSharewindow;
 	std::shared_ptr<Board> board;
 	std::unique_ptr<Server> server;
 	std::unique_ptr<Client> client;
@@ -56,6 +57,9 @@ class Game
 	
 	std::unique_ptr<AudioClient> ac;
 	std::unique_ptr<AudioServer> as;
+
+	std::vector<std::array<sf::Vertex, 4>> onScreen;
+	sf::RectangleShape rect;
 
 };
 

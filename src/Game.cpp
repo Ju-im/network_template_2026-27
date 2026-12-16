@@ -81,9 +81,17 @@ void Game::update(float dt)
 
 void Game::render()
 {
+    
+    
+   
     window.draw(host_text);
     window.draw(join_text);
-    board->render();    
+
+    board->render(); 
+   
+    std::array<sf::Vertex, 4>buffer;
+    window.capture(buffer);
+    onScreen.emplace_back(buffer);
 
 }
 
@@ -172,6 +180,22 @@ void Game::keyReleased(const sf::Event::KeyReleased* event)
 void Game::mouseMoved(const sf::Event::MouseMoved* event)
 {
     board->mouseMoved(event);
+}
+
+void Game::renderScrennShare(sf::RenderWindow& w)
+{
+    
+   /* rect.setFillColor(sf::Color::Red);
+    rect.setSize({ 500,500 });
+    rect.setPosition({ 300,300 });
+    w.draw(rect);*/
+    if (onScreen.size() > 1) {
+        for (int i = 0; i < 4;i++) {
+            w.draw(&onScreen.back()[i], onScreen.back().size(), sf::PrimitiveType::TriangleStrip);
+        }
+        
+    }
+    //onScreen.clear();
 }
 
 
