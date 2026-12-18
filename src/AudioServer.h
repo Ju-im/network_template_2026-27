@@ -15,7 +15,7 @@ class AudioServer
 {
 public:
     AudioServer(AudioStreamRecorder& audioRecorder,
-                ScreenShareRecorder& screenRecorder);
+        ScreenShareRecorder& screenRecorder);
 
     void init();
     void input();

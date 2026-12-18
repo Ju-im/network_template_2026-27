@@ -23,7 +23,7 @@ void AudioClient::connect()
     socket->setBlocking(true);
 
     std::cout << "AudioClient bound to UDP port "
-              << socket->getLocalPort() << '\n';
+        << socket->getLocalPort() << '\n';
 }
 
 void AudioClient::run()
@@ -92,11 +92,11 @@ void AudioClient::run()
 void AudioClient::play(const std::vector<std::int16_t>& samples)
 {
     if (!buffer.loadFromSamples(
-            samples.data(),
-            samples.size(),
-            2,
-            44100,
-            recorder.getChannelMap()))
+        samples.data(),
+        samples.size(),
+        2,
+        44100,
+        recorder.getChannelMap()))
     {
         std::cout << "AudioClient: failed to load audio samples\n";
         return;
@@ -162,12 +162,12 @@ void AudioClient::processScreenPacket(sf::Packet& packet)
         frame.height = height;
     }
     else if (frame.chunks.size() != totalChunks ||
-             frame.width != width ||
-             frame.height != height)
+        frame.width != width ||
+        frame.height != height)
     {
         receivedFrames.erase(it);
         std::cout << "AudioClient: inconsistent metadata for frame "
-                  << frameID << '\n';
+            << frameID << '\n';
         return;
     }
 
@@ -198,41 +198,44 @@ void AudioClient::processScreenPacket(sf::Packet& packet)
             part.end()
         );
 
-    // Fast fill with a color
-    auto* pixels = reinterpret_cast<sf::Color*>(
-        const_cast<std::uint8_t*>(decodedImage.getPixelsPtr())
-        );
-    std::fill(pixels, pixels + decodedImage.getSize().x * decodedImage.getSize().y, sf::Color::Black);
+    // Fast fill with a color but it fails when called quickly
+    //auto* pixels = reinterpret_cast<sf::Color*>(
+    //    const_cast<std::uint8_t*>(decodedImage.getPixelsPtr())
+    //    );
+    //std::fill(pixels, pixels + decodedImage.getSize().x * decodedImage.getSize().y, sf::Color::Black);
 
-    if (!decodedImage.loadFromMemory(
-            compressedImage.data(),
-            compressedImage.size()))
+    sf::Image newImage;
+
+    if (!newImage.loadFromMemory(
+        compressedImage.data(),
+        compressedImage.size()))
     {
-        std::cout << "AudioClient: JPEG decompression failed for frame "
-                  << frameID << '\n';
         receivedFrames.erase(frameID);
         return;
     }
-    decodedImage.saveToFile("recon.jpg");
 
-    const sf::Vector2u decodedSize = decodedImage.getSize();
+    sf::Vector2u decodedSize = newImage.getSize();
 
     if (decodedSize.x != frame.width || decodedSize.y != frame.height)
     {
-        std::cout << "AudioClient: decoded dimensions do not match metadata\n";
         receivedFrames.erase(frameID);
         return;
     }
 
     {
         std::lock_guard<std::mutex> lock(imageMutex);
-        latestScreenImage = std::move(decodedImage);
+
+        decodedImage = std::move(newImage);
+        latestFrameID = frameID;
+       // std::cout << "Received complete frame: " << frameID << '\n';
     }
 
-    std::cout << "Successfully received and decompressed frame "
-              << frameID << " (" << compressedSize
-              << " compressed bytes, " << decodedSize.x
-              << "x" << decodedSize.y << ")\n";
+    receivedFrames.erase(frameID);
+
+    //std::cout << "Successfully received and decompressed frame "
+    //          << frameID << " (" << compressedSize
+    //          << " compressed bytes, " << decodedSize.x
+    //          << "x" << decodedSize.y << ")\n";
 
     receivedFrames.erase(frameID);
 }
@@ -247,7 +250,7 @@ void AudioClient::discardExpiredFrames()
         if (now - it->second.lastPacketAt > std::chrono::seconds(1))
         {
             std::cout << "Discarding incomplete screen frame "
-                      << it->first << '\n';
+                << it->first << '\n';
             it = receivedFrames.erase(it);
         }
         else

@@ -27,7 +27,7 @@ bool done(HANDLE& hFile, HBITMAP& hOldBitmap, HDC& hdcMemDC, HBITMAP& hbmSource,
 }
 
 bool getScreenImage() {
-    
+
 
     desthWnd = ::FindWindow(0, TEXT("@Screen_Share"));
     _hWnd = ::FindWindow(0, TEXT("@NETWORK_fox_n_hounds"));
@@ -72,7 +72,7 @@ bool getScreenImage() {
     if (width <= 0 || height <= 0)
     {
         std::cout << "Invalid source dimensions\n";
-       return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
+        return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
     }
 
     // Create memory DC compatible with SOURCE
@@ -81,7 +81,7 @@ bool getScreenImage() {
     if (!hdcMemDC)
     {
         std::cout << "Failed to create memory DC\n";
-       return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
+        return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
     }
 
     // Create bitmap with SOURCE dimensions
@@ -107,7 +107,7 @@ bool getScreenImage() {
     if (!hbmSource)
     {
         std::cout << "Failed to create bitmap\n";
-       return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
+        return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
     }
     std::cout << "hdcSource: " << hdcSource << std::endl;
     std::cout << "hdcMemDC: " << hdcMemDC << std::endl;
@@ -120,7 +120,7 @@ bool getScreenImage() {
         std::cout << "SelectObject failed: "
             << GetLastError() << std::endl;
         return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
-        
+
     }
 
     hOldBitmap = (HBITMAP)result;
@@ -180,15 +180,15 @@ bool getScreenImage() {
 
     // Allocate pixel buffer
     std::vector<BYTE> pixels(dwBmpSize);
-   // HBRUSH redBrush = CreateSolidBrush(RGB(255, 0, 0));
+    // HBRUSH redBrush = CreateSolidBrush(RGB(255, 0, 0));
 
-   /* RECT testRect = { 0, 0, 200, 200 };
+    /* RECT testRect = { 0, 0, 200, 200 };
 
-    FillRect(hdcMemDC, &testRect, redBrush);
+     FillRect(hdcMemDC, &testRect, redBrush);
 
-    DeleteObject(redBrush);
-    std::cout << "FillRect: "
-        << GetLastError() << std::endl;*/
+     DeleteObject(redBrush);
+     std::cout << "FillRect: "
+         << GetLastError() << std::endl;*/
     HGDIOBJ selected = GetCurrentObject(hdcMemDC, OBJ_BITMAP);
 
     std::cout << "Bitmap selected: "
@@ -208,7 +208,7 @@ bool getScreenImage() {
     {
         std::cout << "GetDIBits failed. Lines: " << lines
             << " Error: " << GetLastError() << "\n";
-        return done(hFile,hOldBitmap,hdcMemDC,hbmSource,hdcSource,hdcWindow,success);
+        return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
     }
 
     // Create BMP file
@@ -268,7 +268,7 @@ bool getScreenImage() {
         || written != sizeof(bmfHeader))
     {
         std::cout << "Failed to write BMP file header\n";
-       return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
+        return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
     }
 
     if (!WriteFile(hFile, &bi.bmiHeader,
@@ -283,7 +283,7 @@ bool getScreenImage() {
         || written != dwBmpSize)
     {
         std::cout << "Failed to write bitmap pixels\n";
-       return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
+        return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
     }
 
     success = true;
@@ -294,20 +294,20 @@ bool getScreenImage() {
 
     return done(hFile, hOldBitmap, hdcMemDC, hbmSource, hdcSource, hdcWindow, success);
 
-  
 
-    
+
+
 }
 
 void screenShare(Game& game) {
-  
+
     sf::RenderWindow screenShareWindow(sf::VideoMode({ 1350, 900 }), "@Screen_Share");
-  
+
     bool once = true;
     while (screenShareWindow.isOpen())
     {
 
-       
+
         while (const std::optional event = screenShareWindow.pollEvent())
         {
             //Close was requested, close the window
@@ -318,15 +318,15 @@ void screenShare(Game& game) {
 
             }
         }
-       
+
         screenShareWindow.clear(sf::Color::Black);
         game.renderScreenShare(screenShareWindow);
         screenShareWindow.display();
-       // getScreenImage();
-    
-        
-        
-        
+        // getScreenImage();
+
+
+
+
 
     }
 }
@@ -334,7 +334,7 @@ void screenShare(Game& game) {
 
 int main()
 {
-    
+
 
     // create window and set up
     sf::RenderWindow window(sf::VideoMode({ 1350, 900 }), "@NETWORK_fox_n_hounds");
@@ -343,7 +343,7 @@ int main()
     //initialise an instance of the game class
     Game game(window);
     std::thread shareWindowThread;
-   
+
     //run the init function of the game class and check it all initialises ok
     if (!game.init())
     {
@@ -354,9 +354,9 @@ int main()
     sf::Clock clock;
     shareWindowThread = std::thread([&] { screenShare(game); });
     shareWindowThread.detach();
-   
 
-   
+
+
     // Game loop: run the program as long as the window is open
     while (window.isOpen())
     {
@@ -412,10 +412,10 @@ int main()
         //'render' element of the game loop
         game.render();
         window.display();
-      
-       
-       
-       
+
+
+
+
 
     }
 

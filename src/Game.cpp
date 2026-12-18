@@ -25,9 +25,9 @@ bool Game::init()
     join_text.setCharacterSize(50);
     join_text.setPosition({ 900.f, 400.f });
 
-    send_text.setString("Send");
-    send_text.setCharacterSize(50);
-    send_text.setPosition({ 900.f, 500.f });
+    screenshare_text.setString("Screen share \n text only works on client side \nlike the mic for now");
+    screenshare_text.setCharacterSize(30);
+    screenshare_text.setPosition({ 900.f, 500.f });
 
     recorder.start();
     return true;
@@ -54,16 +54,16 @@ void Game::update(float dt)
     {
         screenCaptureTimer += dt;
 
-        if (screenCaptureTimer >= 0.1f)
+        if (screenCaptureTimer >= 0.05f)
         {
             screenCaptureTimer = 0.f;
 
             sf::Texture texture(window.getSize());
             texture.update(window);
+            sf::Image i;
+            i = texture.copyToImage();
 
-            image = texture.copyToImage();
-
-            if (screen_recoder.setScreen(image))
+            if (screen_recoder.setScreen(i))
                 screen_recoder.onProcessSamples();
         }
     }
@@ -91,6 +91,7 @@ void Game::render()
 {
     window.draw(host_text);
     window.draw(join_text);
+    window.draw(screenshare_text);
     board->render();
 }
 
@@ -110,8 +111,9 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 
             tcp_server_thread = std::thread([this] {
                 server->run(connected);
-            });
+                });
             tcp_server_thread.detach();
+            host = true;
         }
         else if (join_text.getGlobalBounds().contains(mousePos))
         {
@@ -123,7 +125,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 
             tcp_client_thread = std::thread([this] {
                 client->run();
-            });
+                });
             tcp_client_thread.detach();
 
             ac = std::make_unique<AudioClient>();
@@ -131,8 +133,14 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 
             client_thread = std::thread([this] {
                 ac->run();
-            });
+                });
             client_thread.detach();
+            host = false;
+            client_bool = true;
+        }
+        else if (screenshare_text.getGlobalBounds().contains(mousePos)) {
+            client_bool = true;
+            std::cout << "Clicked o text" << std::endl;
         }
     }
 
@@ -170,23 +178,39 @@ void Game::renderScreenShare(sf::RenderWindow& target)
     rect.setSize({ 500.f, 500.f });
     rect.setPosition({ 300.f, 300.f });
     target.draw(rect);*/
-    sf::Image ig = ac->decodedImage;
-    const sf::Vector2u size = ig.getSize();
+    if (host) {
 
-    if (size.x == 0 || size.y == 0)
-    {
-        std::cout << "ScreenShareRecorder: received an empty image\n";
-        screen_share = false;
+        target.close();
         return;
     }
-    else {
-        screen_share = true;
-        sf::Texture texture;
-        texture.loadFromImage(ig);
-        sf::Sprite *sprite;
-        sprite->setTexture(texture, true); // true = use texture as sprite
+    if (!client_bool) {
+        return;
+    }
+    sf::Image image;
+    bool newFrameAvailable = false;
 
-        target.draw(*sprite);
+    {
+        std::lock_guard<std::mutex> lock(ac->imageMutex);
+
+        if (ac->latestFrameID != lastDisplayedFrameID)
+        {
+            image = ac->decodedImage;
+            lastDisplayedFrameID = ac->latestFrameID;
+            newFrameAvailable = true;
+            std::cout << "Displaying frame: " << lastDisplayedFrameID << '\n';
+        }
     }
 
+    if (newFrameAvailable)
+    {
+        if (screenTexture.loadFromImage(image))
+        {
+            screenSprite = std::make_unique<sf::Sprite>(screenTexture);
+        }
+    }
+
+    if (screenSprite)
+    {
+        target.draw(*screenSprite);
+    }
 }

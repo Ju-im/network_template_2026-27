@@ -44,7 +44,7 @@ private:
     sf::Font font{ "../Data/Fonts/OpenSans-Bold.ttf" };
     sf::Text host_text{ font };
     sf::Text join_text{ font };
-    sf::Text send_text{ font };
+    sf::Text screenshare_text{ font };
 
     std::shared_ptr<Board> board;
     std::unique_ptr<Server> server;
@@ -64,4 +64,9 @@ private:
 
     sf::Image image;
     sf::RectangleShape rect;
+    sf::Texture screenTexture;
+    std::unique_ptr<sf::Sprite> screenSprite;
+    bool client_bool = false;
+    bool host = false;
+    std::uint32_t lastDisplayedFrameID = UINT32_MAX;
 };
