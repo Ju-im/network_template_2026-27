@@ -12,11 +12,11 @@ class ScreenShareRecorder
 public:
     struct ScreenChunk
     {
-        std::uint32_t frameID;
-        std::uint32_t chunkIndex;
-        std::uint32_t totalChunks;
-        std::uint32_t width;
-        std::uint32_t height;
+        std::uint32_t frameID{};
+        std::uint32_t chunkIndex{};
+        std::uint32_t totalChunks{};
+        std::uint32_t width{};
+        std::uint32_t height{};
         std::vector<std::uint8_t> data;
     };
 
@@ -27,25 +27,18 @@ public:
 private:
     struct QueuedFrame
     {
-        std::uint32_t frameID;
-        std::uint32_t width;
-        std::uint32_t height;
-        std::vector<std::uint8_t> data;
-    };;
+        std::vector<std::uint8_t> compressedData;
+        std::uint32_t width{};
+        std::uint32_t height{};
+    };
 
     static constexpr std::size_t MAX_CHUNK_SIZE = 1100;
 
-    std::queue<QueuedFrame> m_frameQueue;
     std::mutex m_mutex;
-
-    QueuedFrame m_currentFrame{};
-    std::size_t m_currentChunkIndex = 0;
-
-
     sf::Image m_screen;
     std::queue<QueuedFrame> m_frames;
 
-  
+    QueuedFrame m_currentFrame;
     std::size_t m_currentOffset = 0;
     std::uint32_t m_currentFrameID = 0;
     bool m_hasCurrentFrame = false;

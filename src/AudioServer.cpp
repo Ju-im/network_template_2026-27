@@ -63,28 +63,27 @@ void AudioServer::input()
 
         // Send one screen chunk per pass, sharing the same UDP socket.
       // Send a small batch of screen chunks
-
         constexpr int CHUNKS_PER_BATCH = 8;
 
         for (int i = 0; i < CHUNKS_PER_BATCH; ++i)
         {
-            ScreenShareRecorder::ScreenChunk chunk;
+            ScreenShareRecorder::ScreenChunk screenChunk;
 
-            if (!screenRecorder.getNextChunk(chunk))
+            if (!screenRecorder.getNextChunk(screenChunk))
                 break;
 
             sf::Packet packet;
 
             packet << PacketType::SCREEN_SHARE;
-            packet << chunk.frameID;
-            packet << chunk.chunkIndex;
-            packet << chunk.totalChunks;
-            packet << chunk.width;
-            packet << chunk.height;
+            packet << screenChunk.frameID;
+            packet << screenChunk.chunkIndex;
+            packet << screenChunk.totalChunks;
+            packet << screenChunk.width;
+            packet << screenChunk.height;
 
             packet.append(
-                chunk.data.data(),
-                chunk.data.size()
+                screenChunk.data.data(),
+                screenChunk.data.size()
             );
 
             if (socket.send(
@@ -96,10 +95,9 @@ void AudioServer::input()
                 std::cout << "Failed to send screen packet\n";
                 break;
             }
+
+            sentSomething = true;
         }
-
-        sf::sleep(sf::milliseconds(1));
-
 
     
 

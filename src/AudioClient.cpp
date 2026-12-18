@@ -199,27 +199,27 @@ void AudioClient::processScreenPacket(sf::Packet& packet)
         );
 
     // Fast fill with a color
-    //auto* pixels = reinterpret_cast<sf::Color*>(
-    //    const_cast<std::uint8_t*>(decodedImage.getPixelsPtr())
-    //    );
-    //std::fill(pixels, pixels + decodedImage.getSize().x * decodedImage.getSize().y, sf::Color::Black);
+    auto* pixels = reinterpret_cast<sf::Color*>(
+        const_cast<std::uint8_t*>(decodedImage.getPixelsPtr())
+        );
+    std::fill(pixels, pixels + decodedImage.getSize().x * decodedImage.getSize().y, sf::Color::Black);
 
     if (!decodedImage.loadFromMemory(
             compressedImage.data(),
             compressedImage.size()))
     {
-     /*   std::cout << "AudioClient: JPEG decompression failed for frame "
-                  << frameID << '\n';*/
+        std::cout << "AudioClient: JPEG decompression failed for frame "
+                  << frameID << '\n';
         receivedFrames.erase(frameID);
         return;
     }
-   // decodedImage.saveToFile("recon.jpg");
+    decodedImage.saveToFile("recon.jpg");
 
     const sf::Vector2u decodedSize = decodedImage.getSize();
 
     if (decodedSize.x != frame.width || decodedSize.y != frame.height)
     {
-        //std::cout << "AudioClient: decoded dimensions do not match metadata\n";
+        std::cout << "AudioClient: decoded dimensions do not match metadata\n";
         receivedFrames.erase(frameID);
         return;
     }
@@ -229,10 +229,10 @@ void AudioClient::processScreenPacket(sf::Packet& packet)
         latestScreenImage = std::move(decodedImage);
     }
 
-    //std::cout << "Successfully received and decompressed frame "
-    //          << frameID << " (" << compressedSize
-    //          << " compressed bytes, " << decodedSize.x
-    //          << "x" << decodedSize.y << ")\n";
+    std::cout << "Successfully received and decompressed frame "
+              << frameID << " (" << compressedSize
+              << " compressed bytes, " << decodedSize.x
+              << "x" << decodedSize.y << ")\n";
 
     receivedFrames.erase(frameID);
 }
